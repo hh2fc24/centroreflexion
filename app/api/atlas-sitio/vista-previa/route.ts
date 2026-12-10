@@ -9,7 +9,10 @@ export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token") ?? "";
   const ruta = request.nextUrl.searchParams.get("ruta") ?? "/";
   const secreto = process.env.ATLAS_SITIO_SECRETO;
-  if (!secreto || !tokenVistaPreviaVigente(token, secreto) || !/^\/[a-z0-9/-]*$/.test(ruta)) {
+  if (!secreto) {
+    return new NextResponse("La vista previa todavía no está activada en este sitio. Lo publicado se ve en unos minutos.", { status: 503 });
+  }
+  if (!tokenVistaPreviaVigente(token, secreto) || !/^\/[a-z0-9/-]*$/.test(ruta)) {
     return new NextResponse("El enlace de vista previa venció. Vuelve a abrirlo desde Atlas.", { status: 401 });
   }
   (await draftMode()).enable();

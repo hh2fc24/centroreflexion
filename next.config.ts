@@ -39,6 +39,13 @@ function shortLinkDestination(link: ShortLink) {
 }
 
 const nextConfig: NextConfig = {
+  // Llave del sitio en Atlas: solo permite leer lo ya publicado (público de todos
+  // modos), por eso puede ir en el código. Si se carga ATLAS_SITIO_LLAVE en Vercel,
+  // manda esa. El secreto (ATLAS_SITIO_SECRETO) NUNCA va aquí: sin él, los cambios
+  // llegan en hasta 10 minutos y la vista previa del borrador no se abre.
+  env: {
+    ATLAS_SITIO_LLAVE: process.env.ATLAS_SITIO_LLAVE || "4e14fb009f3443db1e97d1d0f48483008aecd5d0c231d9cb",
+  },
   reactCompiler: true,
   // Transiciones entre páginas con la View Transitions API (la portada de una
   // columna pasa del listado al artículo). Sin soporte del navegador, la
