@@ -1,9 +1,13 @@
+import { useCallback, useMemo } from "react";
+
+import { usePublicSite } from "@/components/editor/PublicSiteContext";
+import { getByPath } from "@/lib/editor/path";
 import { useContentStore, useEditorStore, useThemeStore } from "@/lib/editor/stores";
 import type { PageId, Section, SectionType, Testimonial, TextStyleOverride, ThemeSettings } from "@/lib/editor/types";
 import { useArticlesStore, type ArticleKind } from "@/lib/editor/articlesStore";
 import type { Article } from "@/lib/data";
-import { usePagesStore } from "@/lib/editor/pagesStore";
-import type { SitePage, SiteBlock } from "@/lib/editor/types";
+import { normalizePagesForStore, usePagesStore } from "@/lib/editor/pagesStore";
+import type { SiteContent, SitePage, SiteBlock } from "@/lib/editor/types";
 import { useTemplatesStore } from "@/lib/editor/templatesStore";
 import type { BlockTemplate } from "@/lib/editor/templatesStore";
 import { usePageTemplatesStore } from "@/lib/editor/pageTemplatesStore";
@@ -58,10 +62,18 @@ export function useTheme() {
 }
 
 export function useContent() {
-  const content = useContentStore((s) => s.content);
+  const storeContent = useContentStore((s) => s.content);
   const lastChangedAt = useContentStore((s) => s.lastChangedAt);
+  const adminEnabled = useEditorStore((s) => s.adminEnabled);
+  const publico = usePublicSite();
 
-  const get = useContentStore((s) => s.get);
+  // Fuera del editor se muestra lo publicado que armó el servidor (repo + Atlas).
+  const content = !adminEnabled && publico?.content ? (publico.content as SiteContent) : storeContent;
+  const storeGet = useContentStore((s) => s.get);
+  const get = useCallback(
+    <T = unknown,>(path: string): T | undefined => (content === storeContent ? storeGet<T>(path) : (getByPath(content, path) as T | undefined)),
+    [content, storeContent, storeGet],
+  );
   const set = useContentStore((s) => s.set);
   const reset = useContentStore((s) => s.reset);
 
@@ -112,11 +124,32 @@ export function useContent() {
 export type { PageId };
 
 export function usePages() {
-  const pages = usePagesStore((s) => s.pages);
+  const storePages = usePagesStore((s) => s.pages);
   const lastChangedAt = usePagesStore((s) => s.lastChangedAt);
-  const findById = usePagesStore((s) => s.findById);
-  const findBySlug = usePagesStore((s) => s.findBySlug);
-  const findGlobalById = usePagesStore((s) => s.findGlobalById);
+  const adminEnabled = useEditorStore((s) => s.adminEnabled);
+  const publico = usePublicSite();
+
+  // Fuera del editor, las páginas publicadas que armó el servidor (repo + Atlas).
+  const publicPages = useMemo(
+    () => (!adminEnabled && Array.isArray(publico?.pages) ? normalizePagesForStore(publico.pages as SitePage[]) : null),
+    [adminEnabled, publico],
+  );
+  const pages = publicPages ?? storePages;
+  const storeFindById = usePagesStore((s) => s.findById);
+  const storeFindBySlug = usePagesStore((s) => s.findBySlug);
+  const storeFindGlobalById = usePagesStore((s) => s.findGlobalById);
+  const findById = useCallback(
+    (id: string) => (publicPages ? (publicPages.find((p) => p.id === id) ?? null) : storeFindById(id)),
+    [publicPages, storeFindById],
+  );
+  const findBySlug = useCallback(
+    (slug: string) => (publicPages ? (publicPages.find((p) => (p.kind ?? "page") === "page" && p.slug === slug) ?? null) : storeFindBySlug(slug)),
+    [publicPages, storeFindBySlug],
+  );
+  const findGlobalById = useCallback(
+    (id: string) => (publicPages ? (publicPages.find((p) => p.id === id && (p.kind ?? "page") === "global") ?? null) : storeFindGlobalById(id)),
+    [publicPages, storeFindGlobalById],
+  );
   const addPage = usePagesStore((s) => s.addPage);
   const duplicatePage = usePagesStore((s) => s.duplicatePage);
   const deletePage = usePagesStore((s) => s.deletePage);
@@ -204,8 +237,14 @@ export function usePages() {
 }
 
 export function useArticles() {
-  const columns = useArticlesStore((s) => s.columns);
-  const reviews = useArticlesStore((s) => s.reviews);
+  const storeColumns = useArticlesStore((s) => s.columns);
+  const storeReviews = useArticlesStore((s) => s.reviews);
+  const adminEnabled = useEditorStore((s) => s.adminEnabled);
+  const publico = usePublicSite();
+  // Fuera del editor, las columnas y reseñas publicadas (Atlas o, si no responde, el repo).
+  const articulos = !adminEnabled ? ((publico?.articles ?? null) as { columns?: Article[]; reviews?: Article[] } | null) : null;
+  const columns = Array.isArray(articulos?.columns) ? articulos.columns : storeColumns;
+  const reviews = Array.isArray(articulos?.reviews) ? articulos.reviews : storeReviews;
   const lastChangedAt = useArticlesStore((s) => s.lastChangedAt);
   const add = useArticlesStore((s) => s.add);
   const rename = useArticlesStore((s) => s.rename);

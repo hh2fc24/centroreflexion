@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useContentStore, useThemeStore } from "@/lib/editor/stores";
 import { useArticlesStore } from "@/lib/editor/articlesStore";
+import { PublicSiteProvider } from "@/components/editor/PublicSiteContext";
 import { ThemeApplier } from "@/components/editor/ThemeApplier";
 import { usePathname } from "next/navigation";
 import { normalizePagesForStore, usePagesStore } from "@/lib/editor/pagesStore";
@@ -12,13 +13,21 @@ import { useUndoStore } from "@/lib/editor/undoStore";
 import { TextStylesCss } from "@/components/editor/TextStylesCss";
 import type { Article } from "@/lib/data";
 import type { SiteContent, SitePage, ThemeSettings } from "@/lib/editor/types";
+import type { PublishedDiskState } from "@/lib/server/publishedDisk";
 
-export function EditorProviders({ children }: { children: React.ReactNode }) {
+export function EditorProviders({
+  children,
+  publicState = null,
+}: {
+  children: React.ReactNode;
+  /** Contenido público ya armado en el servidor (repo + Atlas); si viene, no se vuelve a pedir. */
+  publicState?: PublishedDiskState | null;
+}) {
   const pathname = usePathname();
 
   useEffect(() => {
     const isAdminSurface = pathname.startsWith("/admin");
-    if (!isAdminSurface) {
+    if (!isAdminSurface && !publicState) {
       let cancelled = false;
 
       (async () => {
@@ -80,13 +89,13 @@ export function EditorProviders({ children }: { children: React.ReactNode }) {
       await usePageTemplatesStore.persist.rehydrate();
       useUndoStore.getState().clear();
     })();
-  }, [pathname]);
+  }, [pathname, publicState]);
 
   return (
-    <>
+    <PublicSiteProvider value={publicState}>
       <ThemeApplier />
       <TextStylesCss />
       {children}
-    </>
+    </PublicSiteProvider>
   );
 }

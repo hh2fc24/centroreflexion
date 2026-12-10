@@ -34,6 +34,7 @@ export function Hero() {
                     <source src="/videos/crc-hero-loop-480.mp4" type="video/mp4" media="(max-width: 767px)" />
                     <source src="/videos/crc-hero-loop-720.mp4" type="video/mp4" />
                 </video>
+                {/* eslint-disable-next-line @next/next/no-img-element -- póster de fondo decorativo solo con «reducir movimiento»; el video es el LCP */}
                 <img src="/images/crc-hero-poster.jpg" alt="" className="hidden h-full w-full object-cover motion-reduce:block" />
                 <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(21,18,14,0.94)_0%,rgba(21,18,14,0.86)_45%,rgba(21,18,14,0.62)_100%)]" />
                 <div className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(180deg,transparent,rgba(21,18,14,0.9))]" />

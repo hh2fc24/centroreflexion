@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Mail, Sparkles, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Mail, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
 export function WaitlistHero() {

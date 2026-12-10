@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import type { SitePage } from "@/lib/editor/types";
 import { readPublishedArticleCollections } from "@/lib/server/publicArticles";
-import { readPublishedDiskState } from "@/lib/server/publishedDisk";
+import { readPublicSiteState } from "@/lib/server/publicSite";
 import { getSiteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_SLUG_LIKE } from "@/lib/academia/catalogo";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
-  const { state } = await readPublishedDiskState();
+  const state = await readPublicSiteState();
   const pages = (state.pages ?? []) as SitePage[];
   const articles = await readPublishedArticleCollections();
 

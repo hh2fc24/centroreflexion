@@ -1,6 +1,6 @@
 import { parseDisplayDate } from "@/lib/articles/date";
 import type { Article } from "@/lib/data";
-import { readPublishedDiskState } from "@/lib/server/publishedDisk";
+import { readPublicSiteState } from "@/lib/server/publicSite";
 
 type PublishedArticlesRecord = {
   columns?: unknown;
@@ -24,7 +24,7 @@ function sortNewestFirst(items: Article[], useSiteDate = false): Article[] {
 }
 
 export async function readPublishedArticleCollections(): Promise<{ columns: Article[]; reviews: Article[]; academic: Article[] }> {
-  const { state } = await readPublishedDiskState();
+  const state = await readPublicSiteState();
   const rec = (state.articles ?? {}) as PublishedArticlesRecord;
 
   return {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HomeCanvas } from "@/components/site/HomeCanvas";
-import { readPublishedDiskState } from "@/lib/server/publishedDisk";
+import { readPublicSiteState } from "@/lib/server/publicSite";
 import { normalizePagesForStore } from "@/lib/editor/pagesStore";
 import type { SitePage } from "@/lib/editor/types";
 import { pageMetadata } from "@/lib/seo";
@@ -10,7 +10,7 @@ const DEFAULT_DESCRIPTION =
   "Centro de Reflexiones Críticas (CRC): pensamiento crítico y salud mental de la niñez y juventud. Consultoría y capacitación para instituciones y profesionales, compliance escolar y atención clínica en Chile.";
 
 async function findHomePage() {
-  const { state } = await readPublishedDiskState();
+  const state = await readPublicSiteState();
   const pages = Array.isArray(state.pages)
     ? normalizePagesForStore(state.pages as SitePage[])
     : [];

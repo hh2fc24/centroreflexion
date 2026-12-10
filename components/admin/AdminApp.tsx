@@ -173,6 +173,69 @@ const HOME_BLOCK_ADD: { type: SiteBlock["type"]; label: string; preset?: SiteBlo
 
 type Tab = "site" | "content" | "style" | "media" | "people" | "articles" | "leads" | "analytics" | "access";
 
+/**
+ * Desde el 10-12-2026 la portada (textos, orden y secciones visibles), los
+ * datos de contacto y redes, y las columnas y reseñas se editan en Atlas
+ * (atlascrm.geimser.cl/cliente/sitio) y el sitio público los lee de ahí
+ * (lib/server/publicSite.ts). Este panel ya no los cambia en el sitio.
+ */
+const COLUMNAS_EN_ATLAS = true;
+
+function AvisoAtlas() {
+  return (
+    <div className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-xs leading-relaxed text-amber-100">
+      <p className="font-semibold">La portada, el contacto y las columnas ahora se editan en Atlas.</p>
+      <p className="mt-1 text-amber-100/80">
+        Entra a{" "}
+        <a href="https://atlascrm.geimser.cl/cliente/sitio" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+          atlascrm.geimser.cl/cliente/sitio
+        </a>
+        . Lo que cambies aquí en esas partes no se verá en el sitio. Los trabajos académicos, el menú y lo demás siguen aquí.
+      </p>
+    </div>
+  );
+}
+
+type SiteDump = {
+  version: number;
+  exportedAt: number;
+  exportedBy: string;
+  schema?: { blockSchemaVersion: number };
+  mediaRefs?: string[];
+  theme: unknown;
+  content: unknown;
+  pages: unknown;
+  articles: unknown;
+  blockTemplates: unknown;
+  pageTemplates: unknown;
+};
+
+/** Copia completa del sitio que se edita (para borrador, respaldo y exportación). */
+function armarDump(sessionUser: string): SiteDump {
+  const theme = structuredClone(useThemeStore.getState().theme);
+  const content = structuredClone(useContentStore.getState().content);
+  const pages = structuredClone(usePagesStore.getState().pages);
+  const articles = {
+    columns: structuredClone(useArticlesStore.getState().columns),
+    reviews: structuredClone(useArticlesStore.getState().reviews),
+  };
+  const blockTemplates = structuredClone(useTemplatesStore.getState().blocks);
+  const pageTemplates = structuredClone(usePageTemplatesStore.getState().templates);
+  const mediaRefs = collectMediaRefs({ theme, content, pages, articles, blockTemplates, pageTemplates });
+  return {
+    version: 2,
+    exportedAt: Date.now(),
+    exportedBy: sessionUser,
+    schema: { blockSchemaVersion: LATEST_BLOCK_SCHEMA_VERSION },
+    mediaRefs,
+    theme,
+    content,
+    pages,
+    articles,
+    blockTemplates,
+    pageTemplates,
+  };
+}
 export function AdminApp() {
   const [session, setSession] = useState<Session | null>(null);
   const [tab, setTab] = useState<Tab>("content");
@@ -422,7 +485,7 @@ export function AdminApp() {
       setDraftSaving(true);
       setDraftSaveError(null);
       try {
-        const dump = getDump();
+        const dump = armarDump(session?.user ?? "unknown");
         const r = await fetch("/api/draft", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -467,7 +530,6 @@ export function AdminApp() {
 	    draftSavedAt,
 	    draftServerHash,
 	    draftSaving,
-	    getDump,
 	  ]);
 
   useEffect(() => {
@@ -536,45 +598,9 @@ export function AdminApp() {
     return { label: "Guardado", tone: "ok" as const };
   }, [canEdit, draftSaveError, draftSaving, isDirty]);
 
-  type SiteDump = {
-    version: number;
-    exportedAt: number;
-    exportedBy: string;
-    schema?: { blockSchemaVersion: number };
-    mediaRefs?: string[];
-    theme: unknown;
-    content: unknown;
-    pages: unknown;
-    articles: unknown;
-    blockTemplates: unknown;
-    pageTemplates: unknown;
-  };
 
-  function getDump(): SiteDump {
-    const theme = structuredClone(useThemeStore.getState().theme);
-    const content = structuredClone(useContentStore.getState().content);
-    const pages = structuredClone(usePagesStore.getState().pages);
-    const articles = {
-      columns: structuredClone(useArticlesStore.getState().columns),
-      reviews: structuredClone(useArticlesStore.getState().reviews),
-    };
-    const blockTemplates = structuredClone(useTemplatesStore.getState().blocks);
-    const pageTemplates = structuredClone(usePageTemplatesStore.getState().templates);
-    const mediaRefs = collectMediaRefs({ theme, content, pages, articles, blockTemplates, pageTemplates });
-    return {
-      version: 2,
-      exportedAt: Date.now(),
-      exportedBy: sessionUser,
-      schema: { blockSchemaVersion: LATEST_BLOCK_SCHEMA_VERSION },
-      mediaRefs,
-      theme,
-      content,
-      pages,
-      articles,
-      blockTemplates,
-      pageTemplates,
-    };
-  }
+  const getDump = () => armarDump(sessionUser);
+
 
   const downloadJson = (filename: string, value: unknown) => {
     const blob = new Blob([JSON.stringify(value, null, 2) + "\n"], { type: "application/json" });
@@ -1664,6 +1690,7 @@ export function AdminApp() {
             <div className="pt-3">
               <BlockInspector />
             </div>
+            {tab === "site" || tab === "content" || tab === "articles" ? <AvisoAtlas /> : null}
             {tab === "site" ? (
               <div className="space-y-4">
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
@@ -3933,7 +3960,7 @@ export function AdminApp() {
               </div>
             ) : null}
 
-            {tab === "articles" ? (
+            {tab === "articles" && !COLUMNAS_EN_ATLAS ? (
               <div className="space-y-4">
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                   <div className="flex items-center justify-between gap-3">

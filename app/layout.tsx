@@ -14,7 +14,7 @@ import { EditorProviders } from "@/components/editor/EditorProviders";
 import { IntegrationsScripts } from "@/components/editor/IntegrationsScripts";
 import { DEFAULT_CONTENT, DEFAULT_THEME } from "@/lib/editor/defaults";
 import type { SiteContent, ThemeSettings } from "@/lib/editor/types";
-import { readPublishedDiskState } from "@/lib/server/publishedDisk";
+import { readPublicSiteState } from "@/lib/server/publicSite";
 import { getSiteUrl } from "@/lib/site";
 import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/seo";
 
@@ -154,7 +154,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { state } = await readPublishedDiskState();
+  const state = await readPublicSiteState();
   const theme = normalizePublishedTheme(state.theme);
   const content = ((state.content ?? DEFAULT_CONTENT) as SiteContent) ?? DEFAULT_CONTENT;
 
@@ -164,7 +164,7 @@ export default async function RootLayout({
         className={`${plexSans.variable} ${sourceSerif.variable} ${geist.variable} antialiased flex flex-col min-h-screen font-sans`}
         style={toThemeVars(theme)}
       >
-        <EditorProviders>
+        <EditorProviders publicState={state}>
           <Navbar initialNavigation={content.navigation} />
           <main className="flex-grow" style={{ containerType: "inline-size" } as unknown as CSSProperties}>
             {children}

@@ -80,7 +80,6 @@ type Summary = {
 type RangeKey = "6h" | "24h" | "7d" | "30d";
 
 const ACCENT = "#22d3ee";
-const ACCENT_SOFT = "rgba(34,211,238,0.18)";
 const AMBER = "#f59e0b";
 const PALETTE = ["#22d3ee", "#a78bfa", "#f472b6", "#fb923c", "#34d399", "#facc15", "#60a5fa", "#f87171", "#c084fc", "#4ade80"];
 

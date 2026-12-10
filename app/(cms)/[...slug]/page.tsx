@@ -2,14 +2,14 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { SitePage } from "@/lib/editor/types";
 import { PageCanvas } from "@/components/site/PageCanvas";
-import { readPublishedDiskState } from "@/lib/server/publishedDisk";
+import { readPublicSiteState } from "@/lib/server/publicSite";
 
 type CmsPageParams = { slug: string[] };
 
 export const dynamic = "force-dynamic";
 
 async function findPublishedPage(slug: string) {
-  const { state } = await readPublishedDiskState();
+  const state = await readPublicSiteState();
   const pages = (state.pages ?? []) as SitePage[];
   return pages.find((p) => (p.kind ?? "page") === "page" && p.slug === slug) ?? null;
 }

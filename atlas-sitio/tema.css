@@ -1,0 +1,18 @@
+/*
+ * Variables de los bloques de Atlas. Se importan en el CSS global del sitio
+ * (@import "../atlas-sitio/tema.css";) y se ajustan al diseño del sitio. Los
+ * mismos valores van en sitios.tema para que la vista previa del portal se
+ * vea igual (crear-sitio.mjs los lee de acá).
+ */
+:root {
+  --sitio-fondo: #ffffff;
+  --sitio-superficie: #f6f6f4;
+  --sitio-texto: #16181d;
+  --sitio-suave: #5b6170;
+  --sitio-borde: #e4e4e0;
+  --sitio-primario: #1f4fd6;
+  --sitio-primario-texto: #ffffff;
+  --sitio-fuente-titulos: inherit;
+  --sitio-fuente-texto: inherit;
+  --sitio-radio: 14px;
+}
